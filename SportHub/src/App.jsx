@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import './App.css';
 
@@ -11,6 +12,9 @@ export default function App() {
     const [usuarioLogado, setUsuarioLogado] = useState(null);
     const [pagina, setPagina] = useState("home");
 
+    const [jogoSelecionado, setJogoSelecionado] = useState(null);
+    const [modalidadeSelecionada, setModalidadeSelecionada] = useState("futebol");
+
     function aoLogar(email) {
         setUsuarioLogado({ email });
         setPagina("home");
@@ -21,6 +25,12 @@ export default function App() {
         setPagina("home");
     }
 
+    function abrirEstatisticas(jogo, modalidade) {
+        setJogoSelecionado(jogo);
+        setModalidadeSelecionada(modalidade);
+        setPagina("estatisticas");
+    }
+
     return (
         <>
             {pagina === "home" && (
@@ -28,6 +38,7 @@ export default function App() {
                     usuario={usuarioLogado}
                     aoNavegar={setPagina}
                     aoSair={aoSair}
+                    aoAbrirPartida={abrirEstatisticas}
                 />
             )}
 
@@ -36,6 +47,8 @@ export default function App() {
                     usuario={usuarioLogado}
                     aoNavegar={setPagina}
                     aoSair={aoSair}
+                    jogoSelecionado={jogoSelecionado}
+                    modalidade={modalidadeSelecionada}
                 />
             )}
 

@@ -78,15 +78,36 @@ function Time({ time, lado, favorito, aoFavoritar }) {
 }
 
 function formatarDataHora(iso) {
+    if (!iso) return null;
+
     const data = new Date(iso);
+
+    if (Number.isNaN(data.getTime())) return null;
+
     const opcoes = { timeZone: "America/Sao_Paulo" };
-    const dia = data.toLocaleDateString("pt-BR", { ...opcoes, day: "2-digit", month: "2-digit" });
-    const hora= data.toLocaleTimeString("pt-BR", {...opcoes, hour: "2-digit", minute: "2-digit"});
+
+    const dia = data.toLocaleDateString("pt-BR", {
+        ...opcoes,
+        day: "2-digit",
+        month: "2-digit"
+    });
+
+    const hora = data.toLocaleTimeString("pt-BR", {
+        ...opcoes,
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
     return `${dia} · ${hora}`;
 }
 
 export default function MatchHeader({ partida, aoVoltar }) {
-    const { competicao, casa, visitante, placar, gols, status, dataHora } = partida;
+    const { competicao, casa, visitante, placar, status, dataHora, horario } = partida;
+
+    const gols = partida.gols ?? {
+        casa: [],
+        visitante: []
+    };
     
     const [linkCopiado, setLinkCopiado] = useState(false);
     const {
@@ -132,7 +153,11 @@ export default function MatchHeader({ partida, aoVoltar }) {
                         <Trophy size={13} />
                     </span>
                     {competicao.nome}
-                    <span className="match-competicao__rodada">{competicao.rodada}</span>
+                    {competicao.rodada && (
+                        <span className="match-competicao__rodada">
+                            {competicao.rodada}
+                        </span>
+                    )}
                 </p>
 
                 <div className="match-acoes">
@@ -174,7 +199,13 @@ export default function MatchHeader({ partida, aoVoltar }) {
                 <div className="match-status">
                     <p className="match-status__situacao">{status}</p>
                     <p className="match-status__data">
-                        <time dateTime={dataHora}>{formatarDataHora(dataHora)}</time>
+                        {dataHora ? (
+                            <time dateTime={dataHora}>
+                                {formatarDataHora(dataHora)}
+                            </time>
+                        ) : (
+                            horario
+                        )}
                     </p>
                 </div>
 

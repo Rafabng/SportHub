@@ -10,7 +10,7 @@ import "./Carrossel.css";
  *  - aoNavegar    repassada para cada <GameCard />
  *  - aoVerTabela  (opcional) mostra o link "Ver tabela"
  */
-export default function Carrossel({ titulo, logo, jogos = [], aoNavegar, aoVerTabela }) {
+export default function Carrossel({ titulo, logo, jogos = [], aoSelecionarJogo, aoVerTabela }) {
   const trilho = useRef(null);
   const [podeVoltar, setPodeVoltar] = useState(false);
   const [podeAvancar, setPodeAvancar] = useState(false);
@@ -65,9 +65,9 @@ export default function Carrossel({ titulo, logo, jogos = [], aoNavegar, aoVerTa
       <div className="carrossel__trilho" ref={trilho} onScroll={atualizar}>
         {jogos.map((jogo) => (
           <GameCard
-            key={jogo.id}
-            jogo={jogo}
-            aoNavegar={aoNavegar}
+              key={jogo.id}
+              jogo={jogo}
+              aoSelecionar={() => aoSelecionarJogo(jogo)}
           />
         ))}
       </div>
