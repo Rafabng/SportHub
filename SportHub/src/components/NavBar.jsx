@@ -1,40 +1,44 @@
 
 import "./NavBar.css";
 
-const MODALIDADES = [
-    { id: "todos", rotulo: "☰ Todos", disponivel: true },
-    { id: "futebol", rotulo: "⚽ Futebol", disponivel: true },
-    { id: "basquete", rotulo: "🏀 Basquete", disponivel: true },
-    { id: "tenis", rotulo: "🎾 Tênis", disponivel: false },
-    { id: "formula1", rotulo: "🏎️ Fórmula 1", disponivel: false },
-    { id: "esports", rotulo: "🎮 E-sports", disponivel: false },
-    { id: "volei", rotulo: "🏐 Vôlei", disponivel: false },
-    { id: "futebol-americano", rotulo: "🏈 Futebol Americano", disponivel: false },
-    { id: "futsal", rotulo: "⚽ Futsal", disponivel: false },
-    { id: "ufc", rotulo: "🥊 UFC", disponivel: false },
-    { id: "futebol-areia", rotulo: "⚽ Futebol de Areia", disponivel: false }
+const ESPORTES = [
+    { id: "todos", rotulo: "☰ Todos" },
+    { id: "futebol", rotulo: "⚽ Futebol" },
+    { id: "basquete", rotulo: "🏀 Basquete" },
+    { id: "tenis", rotulo: "🎾 Tênis" },
+    { id: "formula1", rotulo: "🏎️ Fórmula 1" },
+    { id: "e-sports", rotulo: "🎮 E-sports" },
+    { id: "volei", rotulo: "🏐 Vôlei" },
+    { id: "futebol-americano", rotulo: "🏈 Futebol Americano" },
+    { id: "futsal", rotulo: "⚽ Futsal" },
+    { id: "ufc", rotulo: "🥊 UFC" },
+    { id: "futebol-de-areia", rotulo: "⚽ Futebol de Areia" },
 ];
 
-export default function NavBar({ modalidade, aoSelecionar }) {
+/**
+ * Props (vêm do App.jsx):
+ *  - ativo         id do esporte selecionado ("todos", "futebol", "basquete"...)
+ *  - aoSelecionar  chamada com o id do esporte clicado; o App decide para qual página ir
+ *
+ * Botões (e não <a href>): clicar não recarrega a página, então o usuário continua logado.
+ */
+function NavBar({ ativo = "todos", aoSelecionar }) {
+
     return (
-        <nav className="navbar" aria-label="Modalidades esportivas">
-            {MODALIDADES.map((item) => (
+        <nav className="navbar" aria-label="Esportes">
+            {ESPORTES.map((esporte) => (
                 <button
-                    key={item.id}
+                    key={esporte.id}
                     type="button"
-                    className={`navbar__item ${
-                        modalidade === item.id ? "active" : ""
-                    }`}
-                    aria-pressed={
-                        item.disponivel ? modalidade === item.id : undefined
-                    }
-                    disabled={!item.disponivel}
-                    title={!item.disponivel ? "Em breve" : item.rotulo}
-                    onClick={() => aoSelecionar(item.id)}
+                    className={ativo === esporte.id ? "active" : ""}
+                    aria-current={ativo === esporte.id ? "true" : undefined}
+                    onClick={() => aoSelecionar?.(esporte.id)}
                 >
-                    {item.rotulo}
+                    {esporte.rotulo}
                 </button>
             ))}
         </nav>
     );
 }
+
+export default NavBar;

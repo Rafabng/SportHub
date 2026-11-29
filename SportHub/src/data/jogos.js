@@ -209,29 +209,15 @@ const jogos = [
 
     {
         id: 7,
-        timeCasa: buscarTime("flamengo"),
-        timeVisitante: buscarTime("palmeiras"),
-        horario: "21:30",
+        timeCasa: buscarTime('vasco'),
+        timeVisitante: buscarTime('palmeiras'),
+        horario: '21:30',
         campeonato: campeonato[1],
-        estadio: buscarTime("flamengo").estadio,
+        estadio: buscarTime('vasco').estadio,
         placarCasa: 2,
-        placarVisitante: 2,
-        situacao: "Ao Vivo",
-        minuto: "81:45",
-        estatisticas: criarEstatisticas({
-            posseCasa: 52,
-            posseVisitante: 48,
-            finalizacoesCasa: 11,
-            finalizacoesVisitante: 13,
-            finalizacoesGolCasa: 5,
-            finalizacoesGolVisitante: 6,
-            escanteiosCasa: 4,
-            escanteiosVisitante: 7,
-            faltasCasa: 16,
-            faltasVisitante: 18,
-            cartoesCasa: 3,
-            cartoesVisitante: 4
-        })
+        placarVisitante: 1,
+        situacao: 'Ao Vivo',
+        minuto: "81:45"
     },
 
     {
@@ -317,9 +303,9 @@ const jogos = [
 
     {
         id: 11,
-        timeCasa: buscarTime("botafogo"),
-        timeVisitante: buscarTime("fluminense"),
-        horario: "20:00",
+        timeCasa: buscarTime('botafogo'),
+        timeVisitante: buscarTime('flamengo'),
+        horario: '20:00',
         campeonato: campeonato[1],
         estadio: buscarTime("botafogo").estadio,
         placarCasa: 0,

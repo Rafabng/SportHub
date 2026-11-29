@@ -1,80 +1,67 @@
-
-import logoDark from "../assets/logo_dark_sporthub.png";
-import logoLight from "../assets/logo_light_sporthub.png";
+import { useApp } from "../context/useApp.jsx";
 import { Search, Bell } from "lucide-react";
 import { useApp } from "../context/useApp.jsx";
 import "./Header.css";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
-export default function Header({ usuario, aoNavegar, aoSair }) {
-    const { tema } = useApp();
+export default function Header({usuario, aoNavegar, aoSair}) {
 
-    const logo = tema === "light" ? logoLight : logoDark;
+  const { tema } = useApp();
+  const logoAtual = tema === "light" ? "/logo-sportshub-claro.png" : "/logo-sportshub.png";
 
-    return (
-        <header className="header">
+  return (
+    <header className="header">
 
-            <div className="logo">
-                <button
-                    className="logo-button"
-                    onClick={() => aoNavegar("home")}
-                    aria-label="Voltar para a página inicial"
-                >
-                    <img
-                        src={logo}
-                        alt="SportHub"
-                        className="logo-png"
-                    />
-                </button>
-            </div>
+    <div className="logo">
+        <button
+            className="logo-button"
+            onClick={() => aoNavegar("home")}
+            aria-label="Voltar para a página inicial"
+        >
+          <img src={logoAtual} alt="SportHub" className="logo-png" fetchPriority="high" />
+        </button>
+    </div>
 
-            <div className="search-bar">
-                <Search size={18} className="search-icon" />
+      <div className="search-bar">
+        <Search size={18} className="search-icon" />
 
-                <input
-                    type="text"
-                    placeholder="Buscar por times, jogadores, competições..."
-                />
-            </div>
+        <input
+          type="text"
+          placeholder="Buscar por times, jogadores, competições..."
+        />
+      </div>
 
-            <div className="header-actions">
-                <ThemeToggle />
+      <div className="header-actions">
+        <ThemeToggle />
 
-                {usuario ? (
-                    <>
-                        <button
-                            type="button"
-                            className="notification-button"
-                            aria-label="Notificações"
-                        >
-                            <Bell size={21} />
-                        </button>
+        {usuario ? (
+          <>
+            <button 
+              className="notification-button"
+              aria-label="Notificações"
+            >
+              <Bell size={21} />
+            </button>
 
-                        <UserMenu
-                            usuario={usuario}
-                            aoSair={aoSair}
-                        />
-                    </>
-                ) : (
-                    <div className="auth-buttons">
-                        <button
-                            type="button"
-                            className="login-button"
-                            onClick={() => aoNavegar("login")}
-                        >
-                            Entrar
-                        </button>
+            <UserMenu usuario={usuario} aoSair={aoSair} />
+          </> 
 
-                        <button
-                            type="button"
-                            className="register-button"
-                            onClick={() => aoNavegar("cadastro")}
-                        >
-                            Cadastrar
-                        </button>
-                    </div>
-                )}
+          ) : (
+            <div className="auth-buttons">
+              <button
+                  className="login-button"
+                  onClick={() => aoNavegar("login")}
+              >
+                  Entrar
+              </button>
+
+              <button
+                  className="register-button"
+                  onClick={() => aoNavegar("cadastro")}
+              >
+                  Cadastrar
+              </button>
             </div>
 
         </header>

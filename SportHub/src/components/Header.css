@@ -202,77 +202,77 @@
     }
 }
 
-/* Celulares pequenos */
-@media (max-width: 450px) {
+@media (max-width: 640px) {
     .header {
-        min-height: 60px;
-        gap: 8px;
-        padding: 0 10px;
+        flex-wrap: wrap;
+        row-gap: 8px;
+        min-height: 0;
+        padding: 8px 12px 10px;
     }
 
-    .logo-png {
-        width: 85px;
-        height: 42px;
+    .header > .logo { order: 1; }
+
+    .header-actions {
+        order: 2;
+        margin-left: auto;
+        gap: 8px;
     }
 
     .search-bar {
-        height: 34px;
-        padding: 0 7px;
+        order: 3;
+        flex: 1 1 100%;
+        max-width: none;
+        margin: 0;
     }
 
-    .search-bar input {
-        font-size: 11px;
-        padding-left: 6px;
-    }
-
-    .search-icon {
-        width: 15px;
-        height: 15px;
-        flex-shrink: 0;
-    }
-
-    .header-actions {
-        gap: 6px;
-    }
-
-    .user-avatar {
-        width: 32px;
-        height: 32px;
-    }
-
-    .notification-button {
-        width: 30px;
-        height: 30px;
-    }
-
-    .auth-buttons {
-        gap: 5px;
-    }
+    /* botões um pouco menores */
+    .auth-buttons { gap: 8px; }
 
     .login-button,
     .register-button {
         height: 34px;
-        padding: 0 8px;
-        font-size: 11px;
+        padding: 0 12px;
+        font-size: 13px;
+    }
+
+    .header-actions .theme-toggle {
+        width: 34px;
+        height: 34px;
+    }
+
+    .notification-button {
+        width: 32px;
+        height: 32px;
+    }
+
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
     }
 }
 
-/* Telas extremamente estreitas */
-@media (max-width: 360px) {
-    .header {
-        gap: 6px;
-        padding: 0 8px;
-    }
+/* Celulares bem estreitos */
+@media (max-width: 380px) {
+    .header { padding: 6px 8px 8px; }
 
     .logo-png {
-        width: 70px;
+        width: 84px;
+        height: 40px;
     }
 
-    .search-bar input {
-        font-size: 10px;
+    .header-actions,
+    .auth-buttons { gap: 6px; }
+
+    .login-button,
+    .register-button {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 12px;
     }
 
-    .header-actions {
-        gap: 4px;
+    .header-actions .theme-toggle {
+        width: 32px;
+        height: 32px;
     }
 }

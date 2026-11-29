@@ -22,75 +22,7 @@ const ABAS = [
     { id: "noticias", rotulo: "Notícias" }
 ];
 
-// Gera siglas para equipes que ainda não possuem uma cadastrada
-function obterSigla(time) {
-    if (time.sigla) return time.sigla;
-
-    const palavrasIgnoradas = ["de", "da", "do", "dos", "das"];
-
-    const palavras = time.nome
-        .split(/[\s-]+/)
-        .filter((palavra) =>
-            palavra && !palavrasIgnoradas.includes(palavra.toLowerCase())
-        );
-
-    if (palavras.length === 1) {
-        return palavras[0].slice(0, 3).toUpperCase();
-    }
-
-    return palavras
-        .slice(0, 3)
-        .map((palavra) => palavra[0])
-        .join("")
-        .toUpperCase();
-}
-
-// Converte qualquer jogo para o formato utilizado pela tela de estatísticas
-function converterJogo(jogo, modalidade) {
-    const basquete = modalidade === "basquete";
-
-    const status = jogo.situacao === "Ao Vivo"
-        ? jogo.minuto
-        : jogo.situacao === "Finalizado"
-            ? "Finalizado"
-            : "Agendado";
-
-    function converterTime(time, lado) {
-        return {
-            id: time.id,
-            nome: time.nome,
-            sigla: obterSigla(time),
-            logo: time.logo,
-            cor: time.cor || (
-                lado === "casa" ? "#17408b" : "#c8102e"
-            )
-        };
-    }
-
-    const estadio = typeof jogo.estadio === "string"
-        ? {
-            nome: jogo.estadio,
-            cidade: jogo.cidade || "",
-            foto: null
-        }
-        : jogo.estadio || {
-            nome: "Local não informado",
-            cidade: "",
-            foto: null
-        };
-
-    return {
-        id: jogo.id,
-        modalidade,
-
-        competicao: {
-            nome: jogo.campeonato.nome,
-            rodada: jogo.rodada || null
-        },
-
-        status,
-        horario: jogo.horario || null,
-        dataHora: jogo.dataHora || null,
+export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin, esporte, aoSelecionarEsporte, partida = partidaExemplo }) {
 
         casa: converterTime(jogo.timeCasa, "casa"),
         visitante: converterTime(jogo.timeVisitante, "visitante"),
@@ -142,15 +74,13 @@ export default function Estatisticas({
                 aoNavegar={aoNavegar}
                 aoSair={aoSair}
             />
-
-            <NavBar
-                modalidade={modalidade}
-                aoSelecionar={() => aoNavegar("home")}
-            />
+            <NavBar ativo={esporte} aoSelecionar={aoSelecionarEsporte} />
 
             <main className="match-main" style={coresDosTimes}>
                 <MatchHeader
                     partida={partida}
+                    usuario={usuario}
+                    aoExigirLogin={aoExigirLogin}
                     aoVoltar={() => aoNavegar("home")}
                 />
 

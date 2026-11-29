@@ -29,7 +29,7 @@ const PAGINAS_DO_MENU = {
     inicio: "home",
 };
 
-export default function Home({ usuario, aoNavegar, aoSair, aoAbrirPartida }) {
+export default function Home({ usuario, aoNavegar, aoSair, esporte, aoSelecionarEsporte }) {
     const [filtro, setFiltro] = useState("todos");
     const [modalidade, setModalidade] = useState("futebol");
 
@@ -88,16 +88,8 @@ export default function Home({ usuario, aoNavegar, aoSair, aoAbrirPartida }) {
 
     return (
         <>
-            <Header
-                usuario={usuario}
-                aoNavegar={aoNavegar}
-                aoSair={aoSair}
-            />
-
-            <NavBar
-                modalidade={modalidade}
-                aoSelecionar={aoSelecionarModalidade}
-            />
+            <Header usuario={usuario} aoNavegar={aoNavegar} aoSair={aoSair} />
+            <NavBar ativo={esporte} aoSelecionar={aoSelecionarEsporte} />
 
             <div className="home__layout">
                 <Menu
