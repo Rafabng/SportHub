@@ -1,10 +1,10 @@
+
 .navbar {
     display: flex;
     align-items: center;
     gap: 20px;
 
     width: 100%;
-    max-width: none;
     padding: 8px 20px;
 
     box-sizing: border-box;
@@ -13,6 +13,8 @@
     background-color: var(--cor-fundo);
     border-top: 1px solid var(--cor-borda);
     border-bottom: 1px solid var(--cor-borda);
+
+    scrollbar-width: none;
 
     transition:
         background-color 0.25s ease,
@@ -29,11 +31,17 @@
     align-items: center;
 
     padding: 10px 14px;
+    border: none;
     border-radius: 20px;
 
+    background: transparent;
     color: var(--cor-texto-secundario);
-    text-decoration: none;
+
+    font: inherit;
+    font-size: 14px;
     white-space: nowrap;
+
+    cursor: pointer;
 
     transition:
         background-color 0.2s ease,
@@ -60,7 +68,6 @@
     .navbar {
         padding: 8px 12px;
         gap: 4px;
-        overflow-x: auto;
     }
 
     .navbar button {

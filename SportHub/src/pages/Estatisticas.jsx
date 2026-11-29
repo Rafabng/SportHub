@@ -1,12 +1,16 @@
+
 import { useState } from "react";
+
 import Header from "../components/Header.jsx";
 import NavBar from "../components/NavBar.jsx";
-import partidaExemplo from "../data/partida.js";
 import MatchHeader from "../components/MatchHeader.jsx";
 import MatchTabs from "../components/MatchTabs.jsx";
 import MatchStats from "../components/MatchStats.jsx";
 import WhereToWatch from "../components/WhereToWatch.jsx";
 import MatchVenue from "../components/MatchVenue.jsx";
+
+import partidaExemplo from "../data/partida.js";
+
 import "./Estatisticas.css";
 
 const ABAS = [
@@ -15,12 +19,47 @@ const ABAS = [
     { id: "escalacoes", rotulo: "Escalações" },
     { id: "classificacao", rotulo: "Classificação" },
     { id: "comentarios", rotulo: "Comentários" },
-    { id: "noticias", rotulo: "Notícias" },
+    { id: "noticias", rotulo: "Notícias" }
 ];
 
 export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin, esporte, aoSelecionarEsporte, partida = partidaExemplo }) {
 
+        casa: converterTime(jogo.timeCasa, "casa"),
+        visitante: converterTime(jogo.timeVisitante, "visitante"),
+
+        placar: {
+            casa: jogo.placarCasa,
+            visitante: jogo.placarVisitante
+        },
+
+        gols: jogo.gols || {
+            casa: [],
+            visitante: []
+        },
+
+        estatisticas: Array.isArray(jogo.estatisticas)
+            ? jogo.estatisticas
+            : [],
+
+        transmissoes: jogo.transmissoes || [],
+        estadio
+    };
+}
+
+export default function Estatisticas({
+    usuario,
+    aoNavegar,
+    aoSair,
+    jogoSelecionado,
+    modalidade = "futebol"
+}) {
     const [abaAtiva, setAbaAtiva] = useState("estatisticas");
+
+    // Cada partida utiliza os seus próprios dados
+    const partida = jogoSelecionado
+        ? converterJogo(jogoSelecionado, modalidade)
+        : partidaExemplo;
+
     const aba = ABAS.find((item) => item.id === abaAtiva);
 
     const coresDosTimes = {
@@ -30,7 +69,7 @@ export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin
 
     return (
         <div className="match-page">
-            <Header 
+            <Header
                 usuario={usuario}
                 aoNavegar={aoNavegar}
                 aoSair={aoSair}
@@ -38,44 +77,71 @@ export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin
             <NavBar ativo={esporte} aoSelecionar={aoSelecionarEsporte} />
 
             <main className="match-main" style={coresDosTimes}>
-                <MatchHeader 
+                <MatchHeader
                     partida={partida}
                     usuario={usuario}
                     aoExigirLogin={aoExigirLogin}
                     aoVoltar={() => aoNavegar("home")}
                 />
 
-                <MatchTabs 
+                <MatchTabs
                     abas={ABAS}
                     abaAtiva={abaAtiva}
                     aoSelecionar={setAbaAtiva}
                 />
 
                 <div className="match-layout">
-                    <div 
+                    <div
                         id="painel-partida"
                         className="match-panel"
                         role="tabpanel"
                         aria-labelledby={`aba-${abaAtiva}`}
                         tabIndex={0}
                     >
-                        {
-                            abaAtiva === "estatisticas" ? (<MatchStats partida={partida}/>) : ( <section className="match-card--vazio">
-                                                                                                    <h2 className="match-card__titulo">{aba.rotulo}</h2>
-                                                                                                    <p>Esta seção ainda não está disponível para esta partida</p>
-                                                                                                </section>)
-                        }
+                        {abaAtiva === "estatisticas" ? (
+                            partida.estatisticas?.length > 0 ? (
+                                <MatchStats partida={partida} />
+                            ) : (
+                                <section className="match-card match-card--vazio">
+                                    <h2 className="match-card__titulo">
+                                        Estatísticas da partida
+                                    </h2>
+
+                                    <p>
+                                        {partida.status === "Agendado"
+                                            ? "As estatísticas estarão disponíveis quando a partida começar."
+                                            : "As estatísticas desta partida ainda não foram cadastradas."
+                                        }
+                                    </p>
+                                </section>
+                            )
+                        ) : (
+                            <section className="match-card match-card--vazio">
+                                <h2 className="match-card__titulo">
+                                    {aba.rotulo}
+                                </h2>
+
+                                <p>
+                                    Esta seção ainda não está disponível para esta partida.
+                                </p>
+                            </section>
+                        )}
                     </div>
 
-                    <aside className="match-aside" aria-label="Informações da Partida">
-                        <WhereToWatch transmissoes={partida.transmissoes}/>
+                    <aside
+                        className="match-aside"
+                        aria-label="Informações da partida"
+                    >
+                        {partida.transmissoes.length > 0 && (
+                            <WhereToWatch
+                                transmissoes={partida.transmissoes}
+                            />
+                        )}
+
                         <MatchVenue estadio={partida.estadio} />
                     </aside>
                 </div>
-
             </main>
-
         </div>
     );
-
 }

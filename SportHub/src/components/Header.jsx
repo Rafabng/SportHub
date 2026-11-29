@@ -1,5 +1,6 @@
 import { useApp } from "../context/useApp.jsx";
 import { Search, Bell } from "lucide-react";
+import { useApp } from "../context/useApp.jsx";
 import "./Header.css";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
@@ -62,9 +63,7 @@ export default function Header({usuario, aoNavegar, aoSair}) {
                   Cadastrar
               </button>
             </div>
-        )}
-      </div>
 
-    </header>
-  );
+        </header>
+    );
 }

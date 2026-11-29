@@ -117,6 +117,9 @@ export default function App() {
         navegar(destino);
     }
 
+    const [jogoSelecionado, setJogoSelecionado] = useState(null);
+    const [modalidadeSelecionada, setModalidadeSelecionada] = useState("futebol");
+
     function aoLogar(email) {
         const usuario = { email };
         setUsuarioLogado(usuario);
@@ -128,6 +131,12 @@ export default function App() {
         setUsuarioLogado(null);
         salvarUsuario(null);
         navegar("home");
+    }
+
+    function abrirEstatisticas(jogo, modalidade) {
+        setJogoSelecionado(jogo);
+        setModalidadeSelecionada(modalidade);
+        setPagina("estatisticas");
     }
 
     return (

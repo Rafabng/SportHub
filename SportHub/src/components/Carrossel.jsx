@@ -55,9 +55,9 @@ export default function Carrossel({ titulo, logo, jogos = [], aoNavegar, aoVerTa
       <div className="carrossel__trilho" ref={trilho} onScroll={atualizar}>
         {jogos.map((jogo) => (
           <GameCard
-            key={jogo.id}
-            jogo={jogo}
-            aoNavegar={aoNavegar}
+              key={jogo.id}
+              jogo={jogo}
+              aoSelecionar={() => aoSelecionarJogo(jogo)}
           />
         ))}
       </div>

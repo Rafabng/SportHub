@@ -1,3 +1,4 @@
+
 import { statusDoJogo } from "../utils/jogo.js";
 import "./GameCard.css";
 
@@ -21,7 +22,8 @@ export default function GameCard({ jogo, aoNavegar }) {
         <span className={`game-card__status${aoVivo ? " game-card__status--aovivo" : ""}`}>
           {jogo.situacao}
         </span>
-      </span>
+    );
+}
 
       <span className="game-card__corpo">
         <span className="game-card__time">
@@ -38,7 +40,9 @@ export default function GameCard({ jogo, aoNavegar }) {
         </span>
       </span>
 
-      <span className="game-card__rodape">Ver detalhes →</span>
-    </button>
-  );
+            <span className="game-card__rodape">
+                Ver detalhes →
+            </span>
+        </button>
+    );
 }
