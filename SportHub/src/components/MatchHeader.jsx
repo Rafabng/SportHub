@@ -102,7 +102,7 @@ function formatarDataHora(iso) {
 }
 
 export default function MatchHeader({ partida, usuario, aoVoltar, aoExigirLogin }) {
-    const { competicao, casa, visitante, placar, gols, status, dataHora } = partida;
+    const { competicao = { nome: "Competição", rodada: "" }, casa, visitante, placar, gols = { casa: [], visitante: [] }, status, dataHora, horario = "" } = partida;
     
     const [linkCopiado, setLinkCopiado] = useState(false);
     const {

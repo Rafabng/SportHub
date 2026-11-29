@@ -24,48 +24,60 @@ const FILTROS = [
     { id: "finalizado", rotulo: "Finalizados" },
 ];
 
-// Itens do menu que já têm página no App.jsx
 const PAGINAS_DO_MENU = {
     inicio: "home",
 };
 
-export default function Home({ usuario, aoNavegar, aoSair, esporte, aoSelecionarEsporte }) {
+export default function Home({
+    usuario,
+    aoNavegar,
+    aoSair,
+    esporte,
+    aoSelecionarEsporte,
+    aoAbrirPartida
+}) {
     const [filtro, setFiltro] = useState("todos");
-    const [modalidade, setModalidade] = useState("futebol");
 
-    // Seleciona os jogos conforme a modalidade
+    // A modalidade acompanha o esporte selecionado na NavBar.
+    const modalidade = esporte === "basquete"
+        ? "basquete"
+        : esporte === "todos"
+            ? "todos"
+            : "futebol";
+
+    // Seleciona os jogos conforme a modalidade.
     const jogosDaModalidade = modalidade === "futebol"
         ? jogosFutebol
         : modalidade === "basquete"
             ? jogosBasquete
             : [...jogosFutebol, ...jogosBasquete];
 
-    // Seleciona os times conforme a modalidade
+    // Seleciona os times conforme a modalidade.
     const timesDaModalidade = modalidade === "futebol"
         ? timesFutebol
         : modalidade === "basquete"
             ? timesBasquete
             : [...timesFutebol, ...timesBasquete];
 
-    // Aplica o filtro selecionado
+    // Aplica o filtro selecionado.
     const jogosVisiveis = filtro === "todos"
         ? jogosDaModalidade
         : jogosDaModalidade.filter(
             (jogo) => statusDoJogo(jogo) === filtro
         );
 
-    // Agrupa os jogos por campeonato
+    // Agrupa os jogos por campeonato.
     const grupos = agruparPorCampeonato(jogosVisiveis);
 
-    // Calcula a quantidade de partidas ao vivo
+    // Calcula a quantidade de partidas ao vivo.
     const totalAoVivo = jogosDaModalidade.filter(
         (jogo) => statusDoJogo(jogo) === "aovivo"
     ).length;
 
-    // Recupera os times favoritos do usuário
+    // Recupera os times favoritos do usuário.
     const { favoritos } = useFavoritos(usuario);
 
-    // Apresenta somente os times favoritos da modalidade selecionada
+    // Apresenta somente os times favoritos da modalidade selecionada.
     const seguindo = timesDaModalidade
         .filter((time) => favoritos.includes(time.id))
         .map((time) => ({
@@ -81,15 +93,21 @@ export default function Home({ usuario, aoNavegar, aoSair, esporte, aoSelecionar
         }
     }
 
-    function aoSelecionarModalidade(novaModalidade) {
-        setModalidade(novaModalidade);
-        setFiltro("todos");
-    }
-
     return (
         <>
-            <Header usuario={usuario} aoNavegar={aoNavegar} aoSair={aoSair} />
-            <NavBar ativo={esporte} aoSelecionar={aoSelecionarEsporte} />
+            <Header
+                usuario={usuario}
+                aoNavegar={aoNavegar}
+                aoSair={aoSair}
+            />
+
+            <NavBar
+                ativo={esporte}
+                aoSelecionar={(novoEsporte) => {
+                    setFiltro("todos");
+                    aoSelecionarEsporte(novoEsporte);
+                }}
+            />
 
             <div className="home__layout">
                 <Menu

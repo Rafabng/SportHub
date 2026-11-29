@@ -22,15 +22,69 @@ const ABAS = [
     { id: "noticias", rotulo: "Notícias" }
 ];
 
-export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin, esporte, aoSelecionarEsporte, partida = partidaExemplo }) {
+function converterTime(time, lado) {
+    if (!time) {
+        return {
+            nome: "Time não informado",
+            logo: "",
+            cor: lado === "casa" ? "#2563eb" : "#dc2626"
+        };
+    }
+
+    return {
+        ...time,
+        nome: time.nome || "Time não informado",
+        logo: time.logo || "",
+        cor: time.cor || (lado === "casa" ? "#2563eb" : "#dc2626")
+    };
+}
+
+function converterJogo(jogo, modalidade) {
+    if (!jogo) return partidaExemplo;
+
+    const campeonatoOriginal = jogo.campeonato;
+
+    const nomeCampeonato =
+        typeof campeonatoOriginal === "string"
+            ? campeonatoOriginal
+            : campeonatoOriginal?.nome || "Competição";
+
+    const competicao = {
+        ...(typeof campeonatoOriginal === "object" && campeonatoOriginal
+            ? campeonatoOriginal
+            : {}),
+        nome: nomeCampeonato,
+        rodada:
+            campeonatoOriginal?.rodada ||
+            jogo.rodada ||
+            ""
+    };
+
+    const estadio =
+        typeof jogo.estadio === "string"
+            ? jogo.estadio
+            : jogo.estadio?.nome || "";
+
+    return {
+        ...jogo,
 
         casa: converterTime(jogo.timeCasa, "casa"),
         visitante: converterTime(jogo.timeVisitante, "visitante"),
 
         placar: {
-            casa: jogo.placarCasa,
-            visitante: jogo.placarVisitante
+            casa: jogo.placarCasa ?? 0,
+            visitante: jogo.placarVisitante ?? 0
         },
+
+        competicao,
+
+        campeonato: nomeCampeonato,
+
+        status: jogo.situacao || "Agendado",
+
+        minuto: jogo.minuto || jogo.horario || "",
+
+        horario: jogo.horario || "",
 
         gols: jogo.gols || {
             casa: [],
@@ -42,7 +96,10 @@ export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin
             : [],
 
         transmissoes: jogo.transmissoes || [],
-        estadio
+
+        estadio,
+
+        modalidade
     };
 }
 
@@ -50,12 +107,14 @@ export default function Estatisticas({
     usuario,
     aoNavegar,
     aoSair,
+    aoExigirLogin,
     jogoSelecionado,
-    modalidade = "futebol"
+    modalidade = "futebol",
+    esporte,
+    aoSelecionarEsporte
 }) {
     const [abaAtiva, setAbaAtiva] = useState("estatisticas");
 
-    // Cada partida utiliza os seus próprios dados
     const partida = jogoSelecionado
         ? converterJogo(jogoSelecionado, modalidade)
         : partidaExemplo;
@@ -63,8 +122,8 @@ export default function Estatisticas({
     const aba = ABAS.find((item) => item.id === abaAtiva);
 
     const coresDosTimes = {
-        "--cor-casa": partida.casa.cor,
-        "--cor-visitante": partida.visitante.cor
+        "--cor-casa": partida.casa.cor || "#2563eb",
+        "--cor-visitante": partida.visitante.cor || "#dc2626"
     };
 
     return (
@@ -74,7 +133,11 @@ export default function Estatisticas({
                 aoNavegar={aoNavegar}
                 aoSair={aoSair}
             />
-            <NavBar ativo={esporte} aoSelecionar={aoSelecionarEsporte} />
+
+            <NavBar
+                ativo={esporte}
+                aoSelecionar={aoSelecionarEsporte}
+            />
 
             <main className="match-main" style={coresDosTimes}>
                 <MatchHeader
@@ -118,7 +181,7 @@ export default function Estatisticas({
                         ) : (
                             <section className="match-card match-card--vazio">
                                 <h2 className="match-card__titulo">
-                                    {aba.rotulo}
+                                    {aba?.rotulo}
                                 </h2>
 
                                 <p>
@@ -132,13 +195,15 @@ export default function Estatisticas({
                         className="match-aside"
                         aria-label="Informações da partida"
                     >
-                        {partida.transmissoes.length > 0 && (
+                        {partida.transmissoes?.length > 0 && (
                             <WhereToWatch
                                 transmissoes={partida.transmissoes}
                             />
                         )}
 
-                        <MatchVenue estadio={partida.estadio} />
+                        {partida.estadio && (
+                            <MatchVenue estadio={partida.estadio} />
+                        )}
                     </aside>
                 </div>
             </main>

@@ -1,28 +1,29 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import './App.css';
+
+import { lazy, Suspense, useEffect, useState } from "react";
+import "./App.css";
 
 import Home from "./pages/Home.jsx";
 import AvisoLogin from "./components/AvisoLogin.jsx";
 
-// A Home carrega junto com o app (é a primeira tela). As demais só são baixadas
-// quando o usuário chega nelas, o que deixa o carregamento inicial mais leve.
 const Login = lazy(() => import("./pages/Login.jsx"));
 const Cadastro = lazy(() => import("./pages/Cadastro.jsx"));
 const Estatisticas = lazy(() => import("./pages/Estatisticas.jsx"));
 
-// Mostrado por um instante enquanto o código da página é baixado
 function Carregando() {
     return (
         <p
             role="status"
-            style={{ padding: "48px 20px", textAlign: "center", color: "var(--cor-texto-secundario)" }}
+            style={{
+                padding: "48px 20px",
+                textAlign: "center",
+                color: "var(--cor-texto-secundario)"
+            }}
         >
             Carregando…
         </p>
     );
 }
 
-// Cada página tem uma URL: abrir /estatisticas leva direto a ela (e o Lighthouse consegue testá-la)
 const ROTAS = {
     home: "/",
     estatisticas: "/estatisticas",
@@ -32,96 +33,135 @@ const ROTAS = {
 
 function paginaDaUrl() {
     const caminho = window.location.pathname.replace(/\/+$/, "") || "/";
-    return Object.keys(ROTAS).find((pagina) => ROTAS[pagina] === caminho) ?? "home";
+
+    return Object.keys(ROTAS).find(
+        (pagina) => ROTAS[pagina] === caminho
+    ) ?? "home";
 }
 
-// Qual página cada esporte da NavBar abre. "Todos" e "Futebol" usam a Home.
-// Esporte que não está aqui ainda não tem página, então o clique não faz nada.
-// (Basquete: quando a página existir, acrescente  basquete: "basquete",  aqui e em ROTAS.)
 const PAGINA_DO_ESPORTE = {
     todos: "home",
     futebol: "home",
+    basquete: "home",
 };
 
-// Qual esporte fica marcado na NavBar ao estar numa página:
-// mantém o atual se ele pertencer à página (ex.: Futebol na Home), senão usa o primeiro dela.
 function esporteDaPagina(pagina, atual) {
-    const esportes = Object.keys(PAGINA_DO_ESPORTE).filter((id) => PAGINA_DO_ESPORTE[id] === pagina);
-    if (esportes.length === 0) return atual; // página sem esporte (login, estatísticas...)
+    const esportes = Object.keys(PAGINA_DO_ESPORTE).filter(
+        (id) => PAGINA_DO_ESPORTE[id] === pagina
+    );
+
+    if (esportes.length === 0) return atual;
+
     return esportes.includes(atual) ? atual : esportes[0];
 }
 
 const CHAVE_USUARIO = "sporthub_usuario";
 
-// Lê o usuário salvo (se houver) quando o app abre ou é recarregado
 function lerUsuarioSalvo() {
     try {
         const salvo = JSON.parse(localStorage.getItem(CHAVE_USUARIO));
         return salvo?.email ? salvo : null;
     } catch {
-        return null; // JSON inválido ou localStorage indisponível
+        return null;
     }
 }
 
 function salvarUsuario(usuario) {
     try {
-        if (usuario) localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
-        else localStorage.removeItem(CHAVE_USUARIO);
+        if (usuario) {
+            localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
+        } else {
+            localStorage.removeItem(CHAVE_USUARIO);
+        }
     } catch {
-        // sem acesso ao localStorage: o login vale só até recarregar
+        // Sem acesso ao localStorage.
     }
 }
 
 export default function App() {
-
     const [usuarioLogado, setUsuarioLogado] = useState(lerUsuarioSalvo);
     const [pagina, setPagina] = useState(paginaDaUrl);
-    const [esporte, setEsporte] = useState(() => esporteDaPagina(paginaDaUrl(), "todos"));
-    const [aviso, setAviso] = useState({ id: 0, visivel: false });
 
-    function exigirLogin() {
-        // o id novo reinicia a animação e o tempo se o aviso já estava na tela
-        setAviso((atual) => ({ id: atual.id + 1, visivel: true }));
-    }
+    const [esporte, setEsporte] = useState(
+        () => esporteDaPagina(paginaDaUrl(), "todos")
+    );
 
-    function fecharAviso() {
-        setAviso((atual) => ({ ...atual, visivel: false }));
-    }
-
-    // Botão voltar/avançar do navegador: mostra a página da URL
-    useEffect(() => {
-        function aoMudarHistorico() {
-            setPagina(paginaDaUrl());
-            setEsporte((atual) => esporteDaPagina(paginaDaUrl(), atual));
-            setAviso((atual) => ({ ...atual, visivel: false }));
-        }
-
-        window.addEventListener("popstate", aoMudarHistorico);
-        return () => window.removeEventListener("popstate", aoMudarHistorico);
-    }, []);
-
-    function navegar(proximaPagina) {
-        fecharAviso();
-        if (proximaPagina !== pagina) {
-            window.history.pushState(null, "", ROTAS[proximaPagina]);
-        }
-        setPagina(proximaPagina);
-        setEsporte((atual) => esporteDaPagina(proximaPagina, atual));
-    }
-
-    // Clique na NavBar: abre a página do esporte (Todos e Futebol vão para a Home)
-    function selecionarEsporte(id) {
-        const destino = PAGINA_DO_ESPORTE[id];
-        if (!destino) return;
-        setEsporte(id);
-        navegar(destino);
-    }
+    const [aviso, setAviso] = useState({
+        id: 0,
+        visivel: false
+    });
 
     const [jogoSelecionado, setJogoSelecionado] = useState(null);
     const [modalidadeSelecionada, setModalidadeSelecionada] = useState("futebol");
 
+    function exigirLogin() {
+        setAviso((atual) => ({
+            id: atual.id + 1,
+            visivel: true
+        }));
+    }
+
+    function fecharAviso() {
+        setAviso((atual) => ({
+            ...atual,
+            visivel: false
+        }));
+    }
+
+    useEffect(() => {
+        function aoMudarHistorico() {
+            const paginaAtual = paginaDaUrl();
+
+            setPagina(paginaAtual);
+            setEsporte((atual) => esporteDaPagina(paginaAtual, atual));
+
+            setAviso((atual) => ({
+                ...atual,
+                visivel: false
+            }));
+        }
+
+        window.addEventListener("popstate", aoMudarHistorico);
+
+        return () => {
+            window.removeEventListener("popstate", aoMudarHistorico);
+        };
+    }, []);
+
+    function navegar(proximaPagina) {
+        if (!ROTAS[proximaPagina]) return;
+
+        fecharAviso();
+
+        if (proximaPagina !== pagina) {
+            window.history.pushState(null, "", ROTAS[proximaPagina]);
+        }
+
+        setPagina(proximaPagina);
+
+        setEsporte((atual) =>
+            esporteDaPagina(proximaPagina, atual)
+        );
+    }
+
+    function selecionarEsporte(id) {
+        const destino = PAGINA_DO_ESPORTE[id];
+
+        if (!destino) return;
+
+        setEsporte(id);
+        navegar(destino);
+    }
+
+    function abrirEstatisticas(jogo, modalidade) {
+        setJogoSelecionado(jogo);
+        setModalidadeSelecionada(modalidade);
+        navegar("estatisticas");
+    }
+
     function aoLogar(email) {
         const usuario = { email };
+
         setUsuarioLogado(usuario);
         salvarUsuario(usuario);
         navegar("home");
@@ -131,12 +171,6 @@ export default function App() {
         setUsuarioLogado(null);
         salvarUsuario(null);
         navegar("home");
-    }
-
-    function abrirEstatisticas(jogo, modalidade) {
-        setJogoSelecionado(jogo);
-        setModalidadeSelecionada(modalidade);
-        setPagina("estatisticas");
     }
 
     return (
@@ -149,6 +183,7 @@ export default function App() {
                         aoSair={aoSair}
                         esporte={esporte}
                         aoSelecionarEsporte={selecionarEsporte}
+                        aoAbrirPartida={abrirEstatisticas}
                     />
                 )}
 
@@ -160,6 +195,8 @@ export default function App() {
                         aoExigirLogin={exigirLogin}
                         esporte={esporte}
                         aoSelecionarEsporte={selecionarEsporte}
+                        jogoSelecionado={jogoSelecionado}
+                        modalidade={modalidadeSelecionada}
                     />
                 )}
 
@@ -178,7 +215,12 @@ export default function App() {
                 )}
             </Suspense>
 
-            {aviso.visivel && <AvisoLogin key={aviso.id} aoFechar={fecharAviso} />}
+            {aviso.visivel && (
+                <AvisoLogin
+                    key={aviso.id}
+                    aoFechar={fecharAviso}
+                />
+            )}
         </>
     );
 }
