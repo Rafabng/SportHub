@@ -45,14 +45,14 @@ export default function Estatisticas({ usuario, aoNavegar, aoSair, aoExigirLogin
                     aoVoltar={() => aoNavegar("home")}
                 />
 
-                <MatchTabs 
+                <MatchTabs
                     abas={ABAS}
                     abaAtiva={abaAtiva}
                     aoSelecionar={setAbaAtiva}
                 />
 
                 <div className="match-layout">
-                    <div 
+                    <div
                         id="painel-partida"
                         className="match-panel"
                         role="tabpanel"
