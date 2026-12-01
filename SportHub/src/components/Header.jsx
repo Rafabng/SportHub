@@ -1,26 +1,34 @@
+
+import logoDark from "../assets/logo_dark_sporthub.png";
+import logoLight from "../assets/logo_light_sporthub.png";
 import { useApp } from "../context/useApp.jsx";
 import { Search, Bell } from "lucide-react";
 import "./Header.css";
 import ThemeToggle from "./ThemeToggle";
 import UserMenu from "./UserMenu";
 
-export default function Header({usuario, aoNavegar, aoSair}) {
+export default function Header({ usuario, aoNavegar, aoSair }) {
 
   const { tema } = useApp();
-  const logoAtual = tema === "light" ? "/logo-sportshub-claro.png" : "/logo-sportshub.png";
+  const logoAtual = tema === "light" ? logoLight : logoDark;
 
   return (
     <header className="header">
 
-    <div className="logo">
+      <div className="logo">
         <button
-            className="logo-button"
-            onClick={() => aoNavegar("home")}
-            aria-label="Voltar para a página inicial"
+          className="logo-button"
+          onClick={() => aoNavegar("home")}
+          aria-label="Voltar para a página inicial"
         >
-          <img src={logoAtual} alt="SportHub" className="logo-png" fetchPriority="high" />
+          <img
+            src={logoAtual}
+            alt="SportHub"
+            className="logo-png"
+            fetchPriority="high"
+          />
         </button>
-    </div>
+      </div>
 
       <div className="search-bar">
         <Search size={18} className="search-icon" />
@@ -36,32 +44,34 @@ export default function Header({usuario, aoNavegar, aoSair}) {
 
         {usuario ? (
           <>
-            <button 
+            <button
               className="notification-button"
               aria-label="Notificações"
             >
               <Bell size={21} />
             </button>
 
-            <UserMenu usuario={usuario} aoSair={aoSair} />
-          </> 
+            <UserMenu
+              usuario={usuario}
+              aoSair={aoSair}
+            />
+          </>
+        ) : (
+          <div className="auth-buttons">
+            <button
+              className="login-button"
+              onClick={() => aoNavegar("login")}
+            >
+              Entrar
+            </button>
 
-          ) : (
-            <div className="auth-buttons">
-              <button
-                  className="login-button"
-                  onClick={() => aoNavegar("login")}
-              >
-                  Entrar
-              </button>
-
-              <button
-                  className="register-button"
-                  onClick={() => aoNavegar("cadastro")}
-              >
-                  Cadastrar
-              </button>
-            </div>
+            <button
+              className="register-button"
+              onClick={() => aoNavegar("cadastro")}
+            >
+              Cadastrar
+            </button>
+          </div>
         )}
       </div>
 
